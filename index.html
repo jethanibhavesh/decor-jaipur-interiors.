@@ -559,33 +559,60 @@
     const serviceCta = document.getElementById('serviceCta');
     let serviceSwapTimer;
 
-    serviceItems.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.service;
-        const data = servicesData[key];
-        if (!data || btn.classList.contains('active')) return;
+    
+function updateService(btn) {
+  const key = btn.dataset.service;
+  const data = servicesData[key];
 
-        serviceItems.forEach(item => {
-          item.classList.remove('active');
-          item.setAttribute('aria-selected', 'false');
-        });
-        btn.classList.add('active');
-        btn.setAttribute('aria-selected', 'true');
+  if (!data || btn.classList.contains('active')) return;
 
-        clearTimeout(serviceSwapTimer);
-        serviceCard.classList.add('is-switching');
-        serviceSwapTimer = setTimeout(() => {
-          serviceImg.src = data.img;
-          serviceImg.alt = data.alt;
-          serviceTitle.textContent = data.title;
-          serviceDesc.textContent = data.desc;
-          serviceUse.textContent = data.use;
-          serviceTime.textContent = data.time;
-          serviceCta.href = 'https://wa.me/919636371958?text=' + encodeURIComponent(`Hi, I'd like samples and a quote for ${data.wa}.`);
-          serviceCard.classList.remove('is-switching');
-        }, 160);
-      });
-    });
+  serviceItems.forEach(item => {
+    item.classList.remove('active');
+    item.setAttribute('aria-selected', 'false');
+  });
+
+  btn.classList.add('active');
+  btn.setAttribute('aria-selected', 'true');
+
+  clearTimeout(serviceSwapTimer);
+  serviceCard.classList.add('is-switching');
+
+  serviceSwapTimer = setTimeout(() => {
+    serviceImg.src = data.img;
+    serviceImg.alt = data.alt;
+    serviceTitle.textContent = data.title;
+    serviceDesc.textContent = data.desc;
+    serviceUse.textContent = data.use;
+    serviceTime.textContent = data.time;
+
+    serviceCta.href = 'https://wa.me/919636371958?text=' +
+      encodeURIComponent(`Hi, I'd like samples and a quote for ${data.wa}.`);
+
+    serviceCard.classList.remove('is-switching');
+  }, 160);
+}
+
+serviceItems.forEach(btn => {
+
+  // Desktop: change on hover
+  btn.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'touch') {
+      updateService(btn);
+    }
+  });
+
+  // Mobile and click support
+  btn.addEventListener('click', () => {
+    updateService(btn);
+  });
+
+  // Keyboard support
+  btn.addEventListener('focus', () => {
+    updateService(btn);
+  });
+
+});
+
 
     // Lightbox modal for spaces
     const lightbox = document.getElementById('lightbox');
